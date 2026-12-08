@@ -10,6 +10,8 @@ const addButton = get('add');
 const nameInput = get('name');
 const placeInput = get('place');
 const savedPlacesList = get('saved-places');
+const togglePlaces = get('toggle-places');
+const placePicker = get('place-picker');
 const notes = get('notes');
 const photoFile = get('photo-file');
 const choosePhoto = get('choose-photo');
@@ -174,11 +176,7 @@ function openEditor(item, opener = addButton) {
   saveButton.textContent = editing ? 'Guardar cambios' : 'Guardar objeto';
   nameInput.value = item?.name ?? '';
   updateEditorTitle();
-  savedPlacesList.replaceChildren(...places.map(place => {
-    const option = document.createElement('option');
-    option.value = place;
-    return option;
-  }));
+  setPlacesOpen(false);
   placeInput.value = item?.place ?? '';
   notes.value = item?.notes ?? '';
   photoSelection++;
@@ -192,6 +190,39 @@ function openEditor(item, opener = addButton) {
   editor.scrollTop = 0;
   editorTitle.focus();
 }
+
+function setPlacesOpen(open, filter = '') {
+  savedPlacesList.hidden = !open;
+  togglePlaces.setAttribute('aria-expanded', String(open));
+  if (!open) return;
+  const matches = places.filter(place => normalize(place).includes(normalize(filter.trim())));
+  const options = matches.map(place => {
+    const option = element('button', place);
+    option.type = 'button';
+    option.onclick = () => {
+      placeInput.value = place;
+      togglePlaces.focus({ preventScroll: true });
+      setPlacesOpen(false);
+    };
+    return option;
+  });
+  const emptyMessage = places.length ? 'No hay sitios que coincidan.' : 'Todavía no hay sitios guardados.';
+  savedPlacesList.replaceChildren(...(options.length ? options : [element('p', emptyMessage)]));
+  savedPlacesList.scrollTop = 0;
+}
+
+togglePlaces.onclick = () => setPlacesOpen(savedPlacesList.hidden);
+placeInput.addEventListener('focus', () => setPlacesOpen(true));
+placeInput.addEventListener('input', () => setPlacesOpen(true, placeInput.value));
+placePicker.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !savedPlacesList.hidden) {
+    togglePlaces.focus();
+    setPlacesOpen(false);
+  }
+});
+document.addEventListener('click', event => {
+  if (!placePicker.contains(event.target) && !savedPlacesList.hidden) setPlacesOpen(false);
+});
 
 function updateEditorTitle() {
   editorTitle.textContent = nameInput.value.trim() || 'Objeto';

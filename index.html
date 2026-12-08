@@ -63,8 +63,13 @@
 <label for="name">¿Qué objeto es?</label>
 <input id="name" required maxlength="100">
 <label for="place">Elige un sitio</label>
-<input id="place" list="saved-places" required maxlength="200" autocomplete="off">
-<datalist id="saved-places"></datalist>
+<div id="place-picker">
+<div class="place-field">
+<input id="place" required maxlength="200" autocomplete="off">
+<button id="toggle-places" type="button" aria-label="Mostrar sitios guardados" aria-controls="saved-places" aria-expanded="false">▾</button>
+</div>
+<div id="saved-places" role="group" aria-label="Sitios guardados" hidden></div>
+</div>
 <label for="notes">Nota</label>
 <textarea id="notes" rows="2" maxlength="500"></textarea>
 </div>
