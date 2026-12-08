@@ -9,9 +9,7 @@ const homeHeader = get('home-header');
 const addButton = get('add');
 const nameInput = get('item-title');
 const placeInput = get('place');
-const savedPlacesList = get('saved-places');
-const togglePlaces = get('toggle-places');
-const placePicker = get('place-picker');
+const containerInput = get('container');
 const notes = get('notes');
 const photoFile = get('photo-file');
 const choosePhoto = get('choose-photo');
@@ -29,6 +27,7 @@ const backupDialog = get('backup-dialog');
 const backupStatus = get('backup-status');
 let objects = [];
 let places = [];
+let containers = [];
 let editing = null;
 let editorOpener;
 let readable = true;
@@ -44,6 +43,7 @@ function validObject(item) {
   return item && typeof item.id === 'string' && item.id &&
     typeof item.name === 'string' && item.name.trim() && item.name.length <= 100 &&
     validPlace(item.place) &&
+    (item.container === undefined || validPlace(item.container)) &&
     typeof item.notes === 'string' && item.notes.length <= 500 &&
     (item.photo === undefined || (typeof item.photo === 'string' && item.photo.length <= 100000 &&
       /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(item.photo)));
@@ -53,10 +53,13 @@ try {
   const saved = JSON.parse(localStorage.getItem(key) ?? '[]');
   const savedObjects = Array.isArray(saved) ? saved : saved?.objects;
   const savedPlaces = Array.isArray(saved) ? [] : saved?.places;
-  if (!Array.isArray(savedObjects) || !savedObjects.every(validObject) ||
+  const savedContainers = saved?.containers === undefined ? [] : saved.containers;
+  if (!Array.isArray(savedContainers) || !savedContainers.every(validPlace) ||
+      !Array.isArray(savedObjects) || !savedObjects.every(validObject) ||
       !Array.isArray(savedPlaces) || !savedPlaces.every(validPlace)) throw new Error();
   objects = savedObjects;
-  places = collectPlaces(savedPlaces, objects);
+  places = collectLocations(savedPlaces, objects, 'place');
+  containers = collectLocations(savedContainers, objects, 'container');
 } catch {
   readable = false;
   get('add').disabled = true;
@@ -64,16 +67,18 @@ try {
   notice.textContent = 'No se pudieron leer tus objetos. Puedes importar una copia desde el menú superior.';
 }
 
-function collectPlaces(savedPlaces, savedObjects) {
-  return [...new Set([...savedPlaces, ...savedObjects.map(item => item.place)])]
+function collectLocations(saved, items, field) {
+  return [...new Set([...saved, ...items.map(item => item[field]).filter(Boolean)])]
     .sort((a, b) => a.localeCompare(b, 'es'));
 }
 
-function save(next, nextPlaces = places) {
-  const catalog = collectPlaces(nextPlaces, next);
-  localStorage.setItem(key, JSON.stringify({ objects: next, places: catalog }));
+function save(next, nextPlaces = places, nextContainers = containers) {
+  const placeCatalog = collectLocations(nextPlaces, next, 'place');
+  const containerCatalog = collectLocations(nextContainers, next, 'container');
+  localStorage.setItem(key, JSON.stringify({ objects: next, places: placeCatalog, containers: containerCatalog }));
   objects = next;
-  places = catalog;
+  places = placeCatalog;
+  containers = containerCatalog;
 }
 
 function normalize(value) {
@@ -90,7 +95,7 @@ function render() {
   clearSearch.hidden = search.value.length === 0;
   const terms = normalize(search.value).trim().split(/\s+/);
   const visible = objects.filter(item => {
-    const haystack = normalize([item.name, item.place, item.notes].join(' '));
+    const haystack = normalize([item.name, item.place, item.container, item.notes].join(' '));
     return terms.every(term => haystack.includes(term));
   });
   get('status').textContent = !readable ? '' : visible.length
@@ -106,7 +111,7 @@ function render() {
     button.setAttribute('aria-controls', 'editor');
     const name = element('span', item.name);
     name.className = 'object-name';
-    const place = element('span', item.place);
+    const place = element('span', item.container ? item.place + ' · Dentro de ' + item.container : item.place);
     button.append(name, place);
     const remove = element('button', 'Borrar');
     remove.type = 'button';
@@ -177,7 +182,9 @@ function openEditor(item, opener = addButton) {
   nameInput.value = item?.name ?? '';
   updateEditorTitle();
   setPlacesOpen(false);
+  setContainersOpen(false);
   placeInput.value = item?.place ?? '';
+  containerInput.value = item?.container ?? '';
   notes.value = item?.notes ?? '';
   photoSelection++;
   photoFile.value = '';
@@ -191,38 +198,49 @@ function openEditor(item, opener = addButton) {
   (item ? editorTitle : nameInput).focus();
 }
 
-function setPlacesOpen(open, filter = '') {
-  savedPlacesList.hidden = !open;
-  togglePlaces.setAttribute('aria-expanded', String(open));
-  if (!open) return;
-  const matches = places.filter(place => normalize(place).includes(normalize(filter.trim())));
-  const options = matches.map(place => {
-    const option = element('button', place);
-    option.type = 'button';
-    option.onclick = () => {
-      placeInput.value = place;
-      togglePlaces.focus({ preventScroll: true });
-      setPlacesOpen(false);
-    };
-    return option;
+function setupLocationPicker(input, picker, list, toggle, getCatalog) {
+  function setOpen(open, filter = '') {
+    list.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    if (!open) return;
+    const searchText = normalize(filter.trim());
+    const options = getCatalog().filter(value => normalize(value).includes(searchText)).map(value => {
+      const option = element('button', value);
+      option.type = 'button';
+      option.onclick = () => {
+        input.value = value;
+        toggle.focus({ preventScroll: true });
+        setOpen(false);
+      };
+      return option;
+    });
+    list.replaceChildren(...(options.length ? options : [element('p', 'No hay opciones guardadas que coincidan.')]));
+    list.scrollTop = 0;
+  }
+  toggle.onclick = () => setOpen(list.hidden);
+  input.addEventListener('focus', () => setOpen(true));
+  input.addEventListener('input', () => setOpen(true, input.value));
+  picker.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !list.hidden) {
+      toggle.focus();
+      setOpen(false);
+    }
   });
-  const emptyMessage = places.length ? 'No hay sitios que coincidan.' : 'Todavía no hay sitios guardados.';
-  savedPlacesList.replaceChildren(...(options.length ? options : [element('p', emptyMessage)]));
-  savedPlacesList.scrollTop = 0;
+  document.addEventListener('click', event => {
+    if (!picker.contains(event.target) && !list.hidden) setOpen(false);
+  });
+  return setOpen;
 }
 
-togglePlaces.onclick = () => setPlacesOpen(savedPlacesList.hidden);
-placeInput.addEventListener('focus', () => setPlacesOpen(true));
-placeInput.addEventListener('input', () => setPlacesOpen(true, placeInput.value));
-placePicker.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !savedPlacesList.hidden) {
-    togglePlaces.focus();
-    setPlacesOpen(false);
-  }
-});
-document.addEventListener('click', event => {
-  if (!placePicker.contains(event.target) && !savedPlacesList.hidden) setPlacesOpen(false);
-});
+const setPlacesOpen = setupLocationPicker(placeInput, get('place-picker'), get('saved-places'),
+  get('toggle-places'), () => places);
+const setContainersOpen = setupLocationPicker(containerInput, get('container-picker'), get('saved-containers'),
+  get('toggle-containers'), () => containers);
+
+function resolveLocation(value, catalog) {
+  return catalog.find(entry => entry === value) ??
+    catalog.find(entry => entry.localeCompare(value, 'es', { sensitivity: 'accent' }) === 0) ?? value;
+}
 
 function updateEditorTitle() {
   editorTitle.textContent = nameInput.value.trim() || 'Objeto';
@@ -350,10 +368,10 @@ get('object-form').onsubmit = event => {
   if (saveButton.disabled) return;
   const id = editing ?? (crypto.randomUUID?.() ??
     Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'));
-  const enteredPlace = placeInput.value.trim();
-  const existingPlace = places.find(place => place === enteredPlace) ??
-    places.find(place => place.localeCompare(enteredPlace, 'es', { sensitivity: 'accent' }) === 0);
-  const item = { id, name: nameInput.value.trim(), place: existingPlace ?? enteredPlace, notes: notes.value.trim() };
+  const place = resolveLocation(placeInput.value.trim(), places);
+  const container = resolveLocation(containerInput.value.trim(), containers);
+  const item = { id, name: nameInput.value.trim(), place, notes: notes.value.trim() };
+  if (container) item.container = container;
   if (photo) item.photo = photo;
   const error = get('form-error');
   if (!validObject(item)) {
@@ -380,7 +398,7 @@ get('close-backup').onclick = () => backupDialog.close();
 backupDialog.addEventListener('close', () => homeMenu.querySelector('summary').focus());
 
 get('backup').onclick = async () => {
-  const contents = JSON.stringify({ version: 1, objects, places }, null, 2);
+  const contents = JSON.stringify({ version: 1, objects, places, containers }, null, 2);
   const date = new Date();
   const stamp = new Date(date.getTime() - date.getTimezoneOffset() * 60000)
     .toISOString().slice(0, 19).replace('T', '_').replaceAll(':', '-');
@@ -415,7 +433,8 @@ fileInput.onchange = async () => {
   try {
     const data = JSON.parse(await file.text());
     const importedPlaces = data?.places === undefined ? [] : data.places;
-    if (data?.version !== 1 || !Array.isArray(data.objects) || !data.objects.every(validObject) ||
+    const importedContainers = data?.containers === undefined ? [] : data.containers;
+    if (!Array.isArray(importedContainers) || !importedContainers.every(validPlace) || data?.version !== 1 || !Array.isArray(data.objects) || !data.objects.every(validObject) ||
         !Array.isArray(importedPlaces) || !importedPlaces.every(validPlace)) {
       throw new Error();
     }
@@ -425,16 +444,19 @@ fileInput.onchange = async () => {
     }
     const added = merged.size - objects.length;
     const previousPlaceCount = places.length;
-    save([...merged.values()], [...places, ...collectPlaces(importedPlaces, data.objects)]);
+    const previousContainerCount = containers.length;
+    save([...merged.values()], collectLocations([...places, ...importedPlaces], data.objects, 'place'),
+      collectLocations([...containers, ...importedContainers], data.objects, 'container'));
+    const addedContainers = containers.length - previousContainerCount;
     const addedPlaces = places.length - previousPlaceCount;
     readable = true;
     get('add').disabled = false;
     get('backup').disabled = false;
     search.value = '';
     render();
-    backupStatus.textContent = added || addedPlaces
-      ? 'Objetos añadidos: ' + added + '. Sitios añadidos: ' + addedPlaces + '.'
-      : 'La copia no contiene objetos ni sitios nuevos.';
+    backupStatus.textContent = added || addedPlaces || addedContainers
+      ? 'Objetos añadidos: ' + added + '. Sitios añadidos: ' + addedPlaces + '. Contenedores añadidos: ' + addedContainers + '.'
+      : 'La copia no contiene datos nuevos.';
   } catch {
     backupStatus.textContent = 'No se pudo importar la copia. Selecciona un archivo descargado desde esta aplicación.';
   }

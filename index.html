@@ -63,12 +63,20 @@
 <label for="item-title">¿Qué objeto es?</label>
 <input id="item-title" autocomplete="off" required maxlength="100">
 <label for="place">Elige un sitio</label>
-<div id="place-picker">
+<div id="place-picker" class="location-picker">
 <div class="place-field">
 <input id="place" required maxlength="200" autocomplete="off">
-<button id="toggle-places" type="button" aria-label="Mostrar sitios guardados" aria-controls="saved-places" aria-expanded="false">▾</button>
+<button id="toggle-places" class="location-toggle" type="button" aria-label="Mostrar sitios guardados" aria-controls="saved-places" aria-expanded="false">▾</button>
 </div>
-<div id="saved-places" role="group" aria-label="Sitios guardados" hidden></div>
+<div id="saved-places" class="location-options" role="group" aria-label="Sitios guardados" hidden></div>
+</div>
+<label for="container">Contenedor</label>
+<div id="container-picker" class="location-picker">
+<div class="place-field">
+<input id="container" maxlength="200" autocomplete="off">
+<button id="toggle-containers" class="location-toggle" type="button" aria-label="Mostrar contenedores guardados" aria-controls="saved-containers" aria-expanded="false">▾</button>
+</div>
+<div id="saved-containers" class="location-options" role="group" aria-label="Contenedores guardados" hidden></div>
 </div>
 <label for="notes">Nota</label>
 <textarea id="notes" rows="2" maxlength="500"></textarea>
