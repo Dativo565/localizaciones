@@ -111,8 +111,9 @@ function render() {
     button.setAttribute('aria-controls', 'editor');
     const name = element('span', item.name);
     name.className = 'object-name';
-    const place = element('span', item.container ? item.place + ' · Dentro de ' + item.container : item.place);
+    const place = element('span', item.place);
     button.append(name, place);
+    if (item.container) button.append(element('span', item.container));
     const remove = element('button', 'Borrar');
     remove.type = 'button';
     remove.className = 'row-delete';
