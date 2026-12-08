@@ -321,17 +321,13 @@ get('object-form').onsubmit = event => {
     error.textContent = 'Escribe el nombre del objeto y dónde lo guardaste.';
     return;
   }
-  if (!existingPlace && !confirm('¿Quieres guardar «' + item.place + '» como sitio nuevo?')) {
-    placeInput.focus();
-    return;
-  }
   try {
     save(editing ? objects.map(object => object.id === editing ? item : object) : [item, ...objects]);
     closeEditor();
     search.value = '';
     render();
     get('add').focus();
-    notice.textContent = 'Guardado: ' + item.name + ' · ' + item.place;
+    notice.textContent = '';
   } catch {
     error.textContent = 'No se pudo guardar. Es posible que el navegador se haya quedado sin espacio.';
   }
