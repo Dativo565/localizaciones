@@ -7,7 +7,7 @@ const editor = get('editor');
 const home = get('home');
 const homeHeader = get('home-header');
 const addButton = get('add');
-const nameInput = get('name');
+const nameInput = get('item-title');
 const placeInput = get('place');
 const savedPlacesList = get('saved-places');
 const togglePlaces = get('toggle-places');
@@ -188,7 +188,7 @@ function openEditor(item, opener = addButton) {
   homeHeader.hidden = true;
   editor.hidden = false;
   editor.scrollTop = 0;
-  editorTitle.focus();
+  (item ? editorTitle : nameInput).focus();
 }
 
 function setPlacesOpen(open, filter = '') {
