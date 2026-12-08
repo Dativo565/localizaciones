@@ -141,6 +141,19 @@ dialog input { margin-bottom: .8rem; }
 #notice:not(:empty) { padding-block: .45rem; }
 #backup-status { margin-bottom: 0; }
 #backup-status:empty { margin: 0; }
+.backup-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: .4rem; }
+#backup-title { margin: .2rem 0 0; }
+#close-backup {
+  flex: 0 0 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--green);
+  font-size: 1.65rem;
+  line-height: 1;
+}
+.backup-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.backup-actions button { padding-inline: .35rem; line-height: 1.25; }
 #open-photo {
   display: block;
   width: 100%;

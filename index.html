@@ -39,12 +39,14 @@
 <p id="notice" class="wrap" role="status"></p>
 </main>
 <dialog id="backup-dialog" aria-labelledby="backup-title">
+<div class="backup-heading">
 <h2 id="backup-title">Copias de seguridad</h2>
+<button id="close-backup" type="button" aria-label="Cerrar" autofocus>×</button>
+</div>
 <p>Guarda una copia para recuperar tus objetos si cambias de móvil o borras los datos del navegador.</p>
-<div class="actions">
+<div class="backup-actions">
 <button class="primary" id="backup" type="button">Descargar copia</button>
 <button id="restore" type="button">Importar copia</button>
-<button id="close-backup" type="button" autofocus>Cerrar</button>
 </div>
 <input type="file" id="file" accept=".json,application/json" hidden>
 <p id="backup-status" role="status"></p>
