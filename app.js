@@ -379,18 +379,35 @@ backupMenu.onclick = () => {
 get('close-backup').onclick = () => backupDialog.close();
 backupDialog.addEventListener('close', () => homeMenu.querySelector('summary').focus());
 
-get('backup').onclick = () => {
-  const url = URL.createObjectURL(new Blob([JSON.stringify({ version: 1, objects, places }, null, 2)],
-    { type: 'application/json' }));
+get('backup').onclick = async () => {
+  const contents = JSON.stringify({ version: 1, objects, places }, null, 2);
+  const date = new Date();
+  const stamp = new Date(date.getTime() - date.getTimezoneOffset() * 60000)
+    .toISOString().slice(0, 19).replace('T', '_').replaceAll(':', '-');
+  const file = new File([contents], 'Localizaciones-' + stamp + '.txt', { type: 'text/plain' });
+  const share = { files: [file] };
+  backupStatus.textContent = '';
+  if (navigator.canShare?.(share)) {
+    try {
+      await navigator.share(share);
+      return;
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+    }
+  }
+  const url = URL.createObjectURL(file);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'mis-objetos.json';
+  link.download = file.name;
   link.click();
-  backupStatus.textContent = 'Archivo de copia preparado para descargar.';
+  backupStatus.textContent = 'Busca la copia en Descargas y muévela a iCloud Drive → Localizaciones.';
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 const fileInput = get('file');
-get('restore').onclick = () => fileInput.click();
+get('restore').onclick = () => {
+  backupStatus.textContent = 'Busca la copia en iCloud Drive → Localizaciones o en Descargas.';
+  fileInput.click();
+};
 fileInput.onchange = async () => {
   const file = fileInput.files[0];
   fileInput.value = '';
