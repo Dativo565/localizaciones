@@ -1,7 +1,11 @@
-const cacheName = 'donde-lo-puse-v24';
+const cacheName = 'donde-lo-puse-v25';
 const assets = ['./', './index.html', './style.css', './app.js', './app.webmanifest', './icon.png', './icon-192.png'];
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(assets)));
+  event.waitUntil(caches.open(cacheName)
+    .then(cache => cache.addAll(assets.map(asset => new Request(
+      new URL(asset, self.registration.scope), { cache: 'reload' }
+    ))))
+    .then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys
