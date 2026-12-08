@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#193e33">
+<title>Localizaciones</title>
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header id="home-header">
+<div class="wrap header-top">
+<h1>Localizaciones</h1>
+<div class="header-actions">
+<button id="add" type="button" aria-label="Añadir un objeto" aria-controls="editor">
+<span class="plus-icon" aria-hidden="true">+</span>
+</button>
+<button id="backup-menu" type="button" aria-label="Copias de seguridad" aria-haspopup="dialog" aria-controls="backup-dialog">
+<span class="disk-icon" aria-hidden="true"></span>
+</button>
+</div>
+</div>
+</header>
+<main id="home">
+<section class="search-panel" aria-label="Búsqueda de objetos">
+<div class="wrap search-field">
+<input id="search" type="search" aria-label="Buscar un objeto" placeholder="Buscar..." autocomplete="off">
+<button id="clear-search" type="button" aria-label="Vaciar búsqueda" hidden>×</button>
+</div>
+</section>
+<section class="results" aria-label="Mis objetos">
+<p id="status" class="wrap" role="status"></p>
+<ul id="items" class="wrap"></ul>
+</section>
+<p id="notice" class="wrap" role="status"></p>
+</main>
+<dialog id="backup-dialog" aria-labelledby="backup-title">
+<h2 id="backup-title">Copias de seguridad</h2>
+<p>Guarda una copia para recuperar tus objetos si cambias de móvil o borras los datos del navegador.</p>
+<div class="actions">
+<button class="primary" id="backup" type="button">Descargar copia</button>
+<button id="restore" type="button">Importar copia</button>
+<button id="close-backup" type="button" autofocus>Cerrar</button>
+</div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<p id="backup-status" role="status"></p>
+</dialog>
+<main id="editor" aria-labelledby="editor-title" hidden>
+<header class="editor-header">
+<div class="wrap editor-header-row">
+<button id="cancel" class="header-button" type="button" aria-label="Volver"><span class="back-icon" aria-hidden="true"></span></button>
+<h1 id="editor-title" tabindex="-1">Objeto</h1>
+</div>
+</header>
+<form id="object-form">
+<div class="editor-width editor-fields">
+<div class="editor-card">
+<label for="name">¿Qué objeto es?</label>
+<input id="name" required maxlength="100">
+<label for="place">Elige un sitio</label>
+<input id="place" list="saved-places" required maxlength="200" autocomplete="off">
+<datalist id="saved-places"></datalist>
+<label for="notes">Nota (opcional)</label>
+<textarea id="notes" rows="2" maxlength="500"></textarea>
+</div>
+<section class="editor-card" aria-labelledby="photo-title">
+<div class="photo-heading">
+<h2 id="photo-title">Foto <span>(opcional)</span></h2>
+<button id="choose-photo" type="button" aria-label="Añadir foto"><span class="plus-icon" aria-hidden="true">+</span></button>
+</div>
+<input id="photo-file" type="file" accept="image/*" aria-label="Seleccionar foto" hidden>
+<button id="open-photo" type="button" aria-label="Ver foto completa" aria-controls="photo-viewer" hidden>
+<img id="photo-preview" alt="">
+</button>
+</section>
+<p id="form-error" role="alert"></p>
+<div class="editor-actions">
+<button id="save-object" class="primary" type="submit">Guardar</button>
+</div>
+</div>
+</form>
+</main>
+<main id="photo-viewer" aria-labelledby="photo-viewer-title" hidden>
+<header>
+<div class="wrap editor-header-row">
+<button id="close-photo" class="header-button" type="button" aria-label="Volver a la ficha"><span class="back-icon" aria-hidden="true"></span></button>
+<h1 id="photo-viewer-title" tabindex="-1">Foto</h1>
+<button id="remove-photo" class="header-button" type="button" aria-label="Quitar foto"><span class="trash-icon" aria-hidden="true"></span></button>
+</div>
+</header>
+<div class="photo-viewer-image">
+<img id="full-photo" alt="Foto del objeto">
+</div>
+</main>
+</body>
+</html>
