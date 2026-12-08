@@ -176,6 +176,7 @@ dialog input { margin-bottom: .8rem; }
   gap: .6rem;
 }
 #editor-title, #photo-viewer-title { text-align: center; }
+#editor-title { overflow-wrap: anywhere; }
 #editor-title:focus, #photo-viewer-title:focus { outline: none; }
 .back-icon {
   width: 13px;
@@ -214,7 +215,6 @@ dialog input { margin-bottom: .8rem; }
 .editor-card textarea { display: block; }
 .photo-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 #photo-title { margin: 0; font-size: 1rem; }
-#photo-title span { color: #586760; font-weight: 400; }
 #choose-photo { color: var(--green); }
 .editor-actions { display: grid; justify-items: start; gap: .6rem; }
 .editor-actions button, .editor-card button { border-radius: .8rem; }

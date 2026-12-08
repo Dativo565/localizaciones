@@ -173,6 +173,7 @@ function openEditor(item, opener = addButton) {
   editorOpener = opener;
   saveButton.textContent = editing ? 'Guardar cambios' : 'Guardar objeto';
   nameInput.value = item?.name ?? '';
+  updateEditorTitle();
   savedPlacesList.replaceChildren(...places.map(place => {
     const option = document.createElement('option');
     option.value = place;
@@ -191,6 +192,12 @@ function openEditor(item, opener = addButton) {
   editor.scrollTop = 0;
   editorTitle.focus();
 }
+
+function updateEditorTitle() {
+  editorTitle.textContent = nameInput.value.trim() || 'Objeto';
+}
+
+nameInput.addEventListener('input', updateEditorTitle);
 
 function closeEditor() {
   editor.hidden = true;
