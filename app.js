@@ -22,6 +22,7 @@ const saveButton = get('save-object');
 const editorTitle = get('editor-title');
 const notice = get('notice');
 const backupMenu = get('backup-menu');
+const homeMenu = get('home-menu');
 const backupDialog = get('backup-dialog');
 const backupStatus = get('backup-status');
 let objects = [];
@@ -333,9 +334,12 @@ get('object-form').onsubmit = event => {
   }
 };
 
-backupMenu.onclick = () => backupDialog.showModal();
+backupMenu.onclick = () => {
+  homeMenu.open = false;
+  backupDialog.showModal();
+};
 get('close-backup').onclick = () => backupDialog.close();
-backupDialog.addEventListener('close', () => backupMenu.focus());
+backupDialog.addEventListener('close', () => homeMenu.querySelector('summary').focus());
 
 get('backup').onclick = () => {
   const url = URL.createObjectURL(new Blob([JSON.stringify({ version: 1, objects, places }, null, 2)],

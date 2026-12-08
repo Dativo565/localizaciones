@@ -15,14 +15,12 @@
 <header id="home-header">
 <div class="wrap header-top">
 <h1>Localizaciones</h1>
-<div class="header-actions">
-<button id="add" type="button" aria-label="Añadir un objeto" aria-controls="editor">
-<span class="plus-icon" aria-hidden="true">+</span>
-</button>
-<button id="backup-menu" type="button" aria-label="Copias de seguridad" aria-haspopup="dialog" aria-controls="backup-dialog">
-<span class="disk-icon" aria-hidden="true"></span>
-</button>
+<details id="home-menu" class="home-menu">
+<summary aria-label="Más opciones">···</summary>
+<div class="home-menu-panel">
+<button id="backup-menu" type="button" aria-haspopup="dialog" aria-controls="backup-dialog">Copias de seguridad</button>
 </div>
+</details>
 </div>
 </header>
 <main id="home">
@@ -37,6 +35,7 @@
 <ul id="items" class="wrap"></ul>
 </section>
 <p id="notice" class="wrap" role="status"></p>
+<button id="add" class="primary" type="button" aria-label="Añadir un objeto" aria-controls="editor"><span class="plus-icon" aria-hidden="true">+</span></button>
 </main>
 <dialog id="backup-dialog" aria-labelledby="backup-title">
 <div class="backup-heading">
